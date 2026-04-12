@@ -1,0 +1,131 @@
+version: '3.9'
+
+# ============================================================
+#  RetailsAI — One-command startup
+#
+#  Build & start:   docker compose up -d --build
+#  View logs:       docker compose logs -f
+#  Stop all:        docker compose down
+#  Full reset:      docker compose down -v   (wipes DB data)
+#
+#  After first run, pull LLM models:
+#    docker exec disp_ollama ollama pull llama3
+#    docker exec disp_ollama ollama pull nomic-embed-text
+#
+#  Share via tunnel (separate terminal):
+#    cloudflared tunnel --url http://localhost:80
+# ============================================================
+
+services:
+
+  # ── PostgreSQL 16 + pgvector ──────────────────────────────
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: disp_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB:       disp_sale_mvp
+      POSTGRES_USER:     postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d disp_sale_mvp"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # ── Redis ─────────────────────────────────────────────────
+  redis:
+    image: redis:7-alpine
+    container_name: disp_redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  # ── Ollama (local LLM) ────────────────────────────────────
+  ollama:
+    image: ollama/ollama:latest
+    container_name: disp_ollama
+    restart: unless-stopped
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:11434/api/tags || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ── Backend ───────────────────────────────────────────────
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: disp_backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      ollama:
+        condition: service_started
+    environment:
+      NODE_ENV:              production
+      PORT:                  3001
+      DATABASE_URL:          postgresql://postgres:postgres@postgres:5432/disp_sale_mvp
+      REDIS_URL:             redis://redis:6379
+      OLLAMA_BASE_URL:       http://ollama:11434
+      OLLAMA_MODEL:          llama3
+      OLLAMA_EMBED_MODEL:    nomic-embed-text
+      JWT_SECRET:            change-this-to-a-long-random-secret-min-32-chars
+      JWT_EXPIRES_IN:        7d
+      FRONTEND_URL:          "*"
+      MAX_FILE_SIZE_MB:      50
+      UPLOAD_TEMP_DIR:       /tmp/disp-sale-uploads
+      SUPPORTED_LOCALES:     en,ur
+      DEFAULT_LOCALE:        en
+    ports:
+      - "3001:3001"
+    volumes:
+      - uploads_tmp:/tmp/disp-sale-uploads
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:3001/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ── Frontend (nginx + built React) ────────────────────────
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: disp_frontend
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_started
+    ports:
+      - "80:80"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:80 || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  postgres_data:
+  redis_data:
+  ollama_data:
+  uploads_tmp:

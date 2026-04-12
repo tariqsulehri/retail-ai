@@ -1,0 +1,50 @@
+# ── Dependencies ──────────────────────────────────────────────
+node_modules/
+.pnp
+.pnp.js
+
+# ── Environment — NEVER commit secrets ────────────────────────
+.env
+.env.local
+.env.*.local
+backend/.env
+frontend/.env
+
+# ── Build outputs ─────────────────────────────────────────────
+dist/
+build/
+frontend/dist/
+backend/dist/
+
+# ── Prisma ────────────────────────────────────────────────────
+backend/prisma/migrations/
+# Keep schema.prisma but not auto-generated migration history
+
+# ── Logs ──────────────────────────────────────────────────────
+*.log
+logs/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# ── File uploads (temp) ───────────────────────────────────────
+/tmp/
+uploads/
+*.pdf
+*.csv
+
+# ── OS files ──────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+
+# ── IDE ───────────────────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# ── Docker ────────────────────────────────────────────────────
+docker-data/
+
+# ── Vite ──────────────────────────────────────────────────────
+frontend/.vite/

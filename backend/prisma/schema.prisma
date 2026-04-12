@@ -1,0 +1,296 @@
+// ============================================================
+// Disp Sale MVP — Prisma Schema
+// PostgreSQL + pgvector
+// All tables designed for zero data duplication:
+// raw data stored once (daily), aggregations via materialized views
+// ============================================================
+
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["postgresqlExtensions"]
+}
+
+datasource db {
+  provider   = "postgresql"
+  url        = env("DATABASE_URL")
+  extensions = [pgvector(map: "vector")]
+}
+
+// ------------------------------------------------------------
+// GEOGRAPHIC HIERARCHY
+// city -> area -> branch
+// ------------------------------------------------------------
+
+model City {
+  id        Int      @id @default(autoincrement())
+  name      String   @db.VarChar(100)
+  nameI18n  Json?    @map("name_i18n") // {en, ar, ur, fr}
+  createdAt DateTime @default(now()) @map("created_at")
+
+  areas Area[]
+
+  @@map("cities")
+}
+
+model Area {
+  id        Int      @id @default(autoincrement())
+  name      String   @db.VarChar(100)
+  nameI18n  Json?    @map("name_i18n")
+  cityId    Int      @map("city_id")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  city     City     @relation(fields: [cityId], references: [id])
+  branches Branch[]
+
+  @@map("areas")
+}
+
+model Branch {
+  id        Int      @id // BID from report (e.g. 221, 276)
+  name      String?  @db.VarChar(150)
+  nameI18n  Json?    @map("name_i18n")
+  areaId    Int?     @map("area_id")
+  isActive  Boolean  @default(true) @map("is_active")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  area         Area?                 @relation(fields: [areaId], references: [id])
+  transactions DispatchTransaction[]
+
+  @@map("branches")
+}
+
+// ------------------------------------------------------------
+// ITEMS MASTER
+// 18 product categories from the report headers
+// Multilingual names stored in JSONB
+// ------------------------------------------------------------
+
+model ItemMaster {
+  id           Int      @id @default(autoincrement())
+  code         String   @unique @db.VarChar(20) // SWEETS, BISCUITS, etc.
+  nameI18n     Json     @map("name_i18n")        // {en, ar, ur, fr}
+  columnOrder  Int      @map("column_order")      // preserve display order
+  isActive     Boolean  @default(true) @map("is_active")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  @@map("items_master")
+}
+
+// ------------------------------------------------------------
+// REPORT PERIODS
+// Tracks each reporting period to avoid date-based duplication
+// ------------------------------------------------------------
+
+model ReportPeriod {
+  id          Int      @id @default(autoincrement())
+  periodDate  DateTime @map("period_date") @db.Date
+  periodType  String   @map("period_type") @db.VarChar(10) // daily | weekly | monthly
+  weekNumber  Int?     @map("week_number")
+  monthNumber Int?     @map("month_number")
+  year        Int
+  label       String?  @db.VarChar(50) // "Week 15 2024", "April 2024"
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  transactions DispatchTransaction[]
+
+  @@unique([periodDate, periodType])
+  @@index([year, monthNumber])
+  @@index([year, weekNumber])
+  @@map("report_periods")
+}
+
+// ------------------------------------------------------------
+// DATA SOURCES
+// Tracks every ingestion source: PDF, CSV, direct DB, API
+// Each source has its own connection config and sync schedule
+// ------------------------------------------------------------
+
+model DataSource {
+  id               Int       @id @default(autoincrement())
+  name             String    @db.VarChar(150)      // "ERP Production DB", "Weekly PDF Upload"
+  sourceType       String    @map("source_type") @db.VarChar(20) // pdf | csv | database | api
+  connectionConfig Json?     @map("connection_config") // encrypted: host, driver, fieldMapping, query
+  syncSchedule     String?   @map("sync_schedule") @db.VarChar(50) // cron: "0 2 * * *" or null=manual
+  lastSyncedAt     DateTime? @map("last_synced_at")
+  status           String    @default("active") @db.VarChar(20) // active | error | disabled
+  createdAt        DateTime  @default(now()) @map("created_at")
+  updatedAt        DateTime  @updatedAt @map("updated_at")
+
+  ingestionLogs   IngestionLog[]
+  transactions    DispatchTransaction[]
+  reportDocuments ReportDocument[]
+
+  @@map("data_sources")
+}
+
+// ------------------------------------------------------------
+// REPORT DOCUMENTS
+// Raw file metadata for every uploaded PDF/CSV
+// Used for RAG source attribution
+// ------------------------------------------------------------
+
+model ReportDocument {
+  id           Int      @id @default(autoincrement())
+  filename     String   @db.VarChar(255)
+  fileHash     String   @unique @map("file_hash") @db.VarChar(64) // SHA-256, prevents re-processing same file
+  periodDate   DateTime? @map("period_date") @db.Date
+  sourceId     Int      @map("source_id")
+  uploadedAt   DateTime @default(now()) @map("uploaded_at")
+  rowsTotal    Int      @default(0) @map("rows_total")
+  rowsInserted Int      @default(0) @map("rows_inserted")
+  rowsSkipped  Int      @default(0) @map("rows_skipped")
+
+  source     DataSource @relation(fields: [sourceId], references: [id])
+  embeddings DocumentEmbedding[]
+
+  @@map("report_documents")
+}
+
+// ------------------------------------------------------------
+// INGESTION LOGS
+// Full audit trail: every sync from every source
+// ------------------------------------------------------------
+
+model IngestionLog {
+  id             Int      @id @default(autoincrement())
+  sourceId       Int      @map("source_id")
+  triggeredBy    String   @map("triggered_by") @db.VarChar(50) // manual | scheduler | webhook
+  startedAt      DateTime @map("started_at")
+  finishedAt     DateTime? @map("finished_at")
+  durationMs     Int?     @map("duration_ms")
+  rowsProcessed  Int      @default(0) @map("rows_processed")
+  rowsInserted   Int      @default(0) @map("rows_inserted")
+  rowsSkipped    Int      @default(0) @map("rows_skipped") // duplicates
+  rowsFailed     Int      @default(0) @map("rows_failed")
+  status         String   @db.VarChar(20)  // success | partial | failed
+  errorMessage   String?  @map("error_message") @db.Text
+
+  source DataSource @relation(fields: [sourceId], references: [id])
+
+  @@index([sourceId, startedAt])
+  @@map("ingestion_logs")
+}
+
+// ------------------------------------------------------------
+// DISPATCH TRANSACTIONS  ← THE CORE FACT TABLE
+//
+// One row per (branch, period, transaction_type)
+// type_id 1=Dispatch 2=Return 3=T-Dispatch 4=Sale 5=Diff
+//
+// DEDUPLICATION: unique(bid, period_id, type_id) at DB level
+// No data is ever stored twice regardless of source
+//
+// Item values stored as individual columns (not JSONB) for
+// fast SQL aggregation and materialized view performance
+// ------------------------------------------------------------
+
+model DispatchTransaction {
+  id         Int    @id @default(autoincrement())
+  bid        Int    // Branch ID
+  periodId   Int    @map("period_id")
+  typeId     Int    @map("type_id")   // 1-5
+  typeName   String @map("type_name") @db.VarChar(20) // Dispatch|Return|T-Dispatch|Sale|Diff
+  sourceId   Int    @map("source_id")
+
+  // 18 Item columns (from report headers)
+  sweets   Decimal @default(0) @db.Decimal(12, 2)
+  biscuits Decimal @default(0) @db.Decimal(12, 2)
+  bread    Decimal @default(0) @db.Decimal(12, 2)
+  rusk     Decimal @default(0) @db.Decimal(12, 2)
+  pizza    Decimal @default(0) @db.Decimal(12, 2)
+  cross    Decimal @default(0) @db.Decimal(12, 2)
+  kitchen  Decimal @default(0) @db.Decimal(12, 2)
+  dg       Decimal @default(0) @db.Decimal(12, 2)
+  fc       Decimal @default(0) @db.Decimal(12, 2)
+  dc       Decimal @default(0) @db.Decimal(12, 2)
+  nimko    Decimal @default(0) @db.Decimal(12, 2)
+  icCream  Decimal @default(0) @map("ic_cream") @db.Decimal(12, 2)
+  milk     Decimal @default(0) @db.Decimal(12, 2)
+  bvit     Decimal @default(0) @db.Decimal(12, 2)
+  ferozen  Decimal @default(0) @db.Decimal(12, 2)
+  ghee     Decimal @default(0) @db.Decimal(12, 2)
+  csd      Decimal @default(0) @db.Decimal(12, 2)
+  wh       Decimal @default(0) @db.Decimal(12, 2)
+
+  // Totals
+  htotal Decimal @default(0) @db.Decimal(12, 2) // header subtotal
+  total  Decimal @default(0) @db.Decimal(12, 2) // grand total
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  branch Branch       @relation(fields: [bid], references: [id])
+  period ReportPeriod @relation(fields: [periodId], references: [id])
+  source DataSource   @relation(fields: [sourceId], references: [id])
+
+  // THE DEDUP CONSTRAINT — one row per branch+period+type, regardless of source
+  @@unique([bid, periodId, typeId], name: "uq_branch_period_type")
+
+  @@index([bid, periodId])
+  @@index([periodId, typeId])
+  @@index([typeId])
+  @@map("dispatch_transactions")
+}
+
+// ------------------------------------------------------------
+// DOCUMENT EMBEDDINGS (pgvector)
+// Each branch-period group generates text chunks in all languages
+// Stored as vectors for RAG semantic search
+// Cross-lingual: query in Urdu, find English chunks
+// ------------------------------------------------------------
+
+model DocumentEmbedding {
+  id         Int                       @id @default(autoincrement())
+  documentId Int                       @map("document_id")
+  bid        Int                       // which branch this chunk is about
+  periodId   Int?                      @map("period_id")
+  locale     String                    @db.VarChar(5)  // en | ar | ur | fr
+  chunkText  String                    @map("chunk_text") @db.Text
+  embedding  Unsupported("vector(768)")? // paraphrase-multilingual-mpnet-base-v2 = 768 dims
+  createdAt  DateTime                  @default(now()) @map("created_at")
+
+  document ReportDocument @relation(fields: [documentId], references: [id])
+
+  @@index([bid])
+  @@index([locale])
+  @@map("document_embeddings")
+}
+
+// ------------------------------------------------------------
+// I18N STRINGS
+// All UI labels stored in DB, fetched by locale
+// Eliminates hard-coded strings in frontend
+// ------------------------------------------------------------
+
+model I18nString {
+  id        Int      @id @default(autoincrement())
+  key       String   @db.VarChar(100)  // "total_dispatched", "branch_id", "return_rate"
+  locale    String   @db.VarChar(5)    // en | ar | ur | fr
+  value     String   @db.Text
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@unique([key, locale])
+  @@index([locale])
+  @@map("i18n_strings")
+}
+
+// ------------------------------------------------------------
+// USERS
+// Role-based: top_mgmt | mid_mgmt | ops | admin
+// Preferred language stored per user
+// ------------------------------------------------------------
+
+model User {
+  id              Int      @id @default(autoincrement())
+  email           String   @unique @db.VarChar(255)
+  passwordHash    String   @map("password_hash") @db.VarChar(255)
+  name            String   @db.VarChar(150)
+  role            String   @db.VarChar(20)   // top_mgmt | mid_mgmt | ops | admin
+  preferredLocale String   @default("en") @map("preferred_locale") @db.VarChar(5)
+  assignedAreaId  Int?     @map("assigned_area_id")  // for mid_mgmt
+  assignedBid     Int?     @map("assigned_bid")       // for ops
+  isActive        Boolean  @default(true) @map("is_active")
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  @@map("users")
+}

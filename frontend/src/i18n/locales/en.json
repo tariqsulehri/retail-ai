@@ -1,0 +1,108 @@
+{
+  "app_name": "Disp Sale Analytics",
+  "nav": {
+    "dashboard":  "Dashboard",
+    "branches":   "Branches",
+    "items":      "Items",
+    "hierarchy":  "Hierarchy",
+    "reports":    "Reports",
+    "chat":       "AI Chat",
+    "upload":     "Upload",
+    "settings":   "Settings",
+    "logout":     "Logout"
+  },
+  "period": {
+    "label":   "Period",
+    "daily":   "Daily",
+    "weekly":  "Weekly",
+    "monthly": "Monthly"
+  },
+  "kpi": {
+    "dispatched":   "Total Dispatched",
+    "returned":     "Total Returned",
+    "sold":         "Total Sold",
+    "diff":         "Net Difference",
+    "return_rate":  "Return Rate"
+  },
+  "types": {
+    "dispatch":   "Dispatch",
+    "return":     "Return",
+    "tdispatch":  "T-Dispatch",
+    "sale":       "Sale",
+    "diff":       "Difference"
+  },
+  "items": {
+    "SWEETS":   "Sweets",
+    "BISCUITS": "Biscuits",
+    "BREAD":    "Bread",
+    "RUSK":     "Rusk",
+    "PIZZA":    "Pizza",
+    "CROSS":    "Cross",
+    "KITCHEN":  "Kitchen",
+    "DG":       "DG",
+    "FC":       "FC",
+    "DC":       "DC",
+    "NIMKO":    "Nimko",
+    "IC_CREAM": "Ice Cream",
+    "MILK":     "Milk",
+    "BVIT":     "BVIT",
+    "FEROZEN":  "Frozen",
+    "GHEE":     "Ghee",
+    "CSD":      "CSD",
+    "WH":       "WH",
+    "HTOTAL":   "Sub Total",
+    "TOTAL":    "Total"
+  },
+  "table": {
+    "branch":   "Branch",
+    "area":     "Area",
+    "city":     "City",
+    "total":    "Total",
+    "diff":     "Diff",
+    "status":   "Status",
+    "actions":  "Actions"
+  },
+  "status": {
+    "surplus":  "Surplus",
+    "loss":     "Loss",
+    "balanced": "Balanced"
+  },
+  "chat": {
+    "placeholder": "Ask anything about your data...",
+    "listening":   "Listening...",
+    "thinking":    "Analyzing...",
+    "send":        "Send",
+    "mic":         "Voice Input",
+    "clear":       "Clear Chat",
+    "source":      "Source"
+  },
+  "upload": {
+    "title":        "Upload Report",
+    "drag_drop":    "Drag & drop PDF or CSV here",
+    "browse":       "Browse File",
+    "period_date":  "Report Period Date",
+    "submit":       "Upload & Process",
+    "processing":   "Processing...",
+    "success":      "Ingestion complete",
+    "accepted":     "Accepted formats: PDF, CSV"
+  },
+  "auth": {
+    "login":          "Sign In",
+    "email":          "Email",
+    "password":       "Password",
+    "signing_in":     "Signing in...",
+    "invalid_creds":  "Invalid email or password"
+  },
+  "common": {
+    "loading":      "Loading...",
+    "error":        "Something went wrong",
+    "no_data":      "No data available",
+    "export_csv":   "Export CSV",
+    "export_pdf":   "Export PDF",
+    "filter":       "Filter",
+    "search":       "Search",
+    "all_branches": "All Branches",
+    "all_areas":    "All Areas",
+    "all_cities":   "All Cities"
+  }
+}

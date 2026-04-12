@@ -1,0 +1,108 @@
+{
+  "app_name": "ڈسپ سیل اینالیٹکس",
+  "nav": {
+    "dashboard":  "ڈیش بورڈ",
+    "branches":   "برانچز",
+    "items":      "اشیاء",
+    "hierarchy":  "درجہ بندی",
+    "reports":    "رپورٹس",
+    "chat":       "اے آئی چیٹ",
+    "upload":     "اپ لوڈ",
+    "settings":   "ترتیبات",
+    "logout":     "لاگ آؤٹ"
+  },
+  "period": {
+    "label":   "مدت",
+    "daily":   "روزانہ",
+    "weekly":  "ہفتہ وار",
+    "monthly": "ماہانہ"
+  },
+  "kpi": {
+    "dispatched":   "کل ڈسپیچ",
+    "returned":     "کل واپسی",
+    "sold":         "کل فروخت",
+    "diff":         "خالص فرق",
+    "return_rate":  "واپسی شرح"
+  },
+  "types": {
+    "dispatch":   "ڈسپیچ",
+    "return":     "واپسی",
+    "tdispatch":  "نیٹ ڈسپیچ",
+    "sale":       "فروخت",
+    "diff":       "فرق"
+  },
+  "items": {
+    "SWEETS":   "مٹھائی",
+    "BISCUITS": "بسکٹ",
+    "BREAD":    "روٹی",
+    "RUSK":     "رسک",
+    "PIZZA":    "پیزا",
+    "CROSS":    "کراس",
+    "KITCHEN":  "کچن",
+    "DG":       "ڈی جی",
+    "FC":       "ایف سی",
+    "DC":       "ڈی سی",
+    "NIMKO":    "نمکو",
+    "IC_CREAM": "آئس کریم",
+    "MILK":     "دودھ",
+    "BVIT":     "بی وٹ",
+    "FEROZEN":  "منجمد",
+    "GHEE":     "گھی",
+    "CSD":      "سی ایس ڈی",
+    "WH":       "ڈبلیو ایچ",
+    "HTOTAL":   "ذیلی کل",
+    "TOTAL":    "کل"
+  },
+  "table": {
+    "branch":   "برانچ",
+    "area":     "علاقہ",
+    "city":     "شہر",
+    "total":    "کل",
+    "diff":     "فرق",
+    "status":   "حیثیت",
+    "actions":  "اقدامات"
+  },
+  "status": {
+    "surplus":  "سرپلس",
+    "loss":     "نقصان",
+    "balanced": "متوازن"
+  },
+  "chat": {
+    "placeholder": "اپنے ڈیٹا کے بارے میں کچھ بھی پوچھیں...",
+    "listening":   "سن رہا ہے...",
+    "thinking":    "تجزیہ ہو رہا ہے...",
+    "send":        "بھیجیں",
+    "mic":         "آواز سے پوچھیں",
+    "clear":       "چیٹ صاف کریں",
+    "source":      "ماخذ"
+  },
+  "upload": {
+    "title":        "رپورٹ اپ لوڈ کریں",
+    "drag_drop":    "PDF یا CSV یہاں ڈراپ کریں",
+    "browse":       "فائل منتخب کریں",
+    "period_date":  "رپورٹ کی تاریخ",
+    "submit":       "اپ لوڈ کریں",
+    "processing":   "پروسیسنگ...",
+    "success":      "اپ لوڈ مکمل",
+    "accepted":     "قابل قبول فارمیٹ: PDF, CSV"
+  },
+  "auth": {
+    "login":          "لاگ ان",
+    "email":          "ای میل",
+    "password":       "پاس ورڈ",
+    "signing_in":     "لاگ ان ہو رہا ہے...",
+    "invalid_creds":  "غلط ای میل یا پاس ورڈ"
+  },
+  "common": {
+    "loading":      "لوڈ ہو رہا ہے...",
+    "error":        "کچھ غلط ہو گیا",
+    "no_data":      "کوئی ڈیٹا دستیاب نہیں",
+    "export_csv":   "CSV ایکسپورٹ",
+    "export_pdf":   "PDF ایکسپورٹ",
+    "filter":       "فلٹر",
+    "search":       "تلاش",
+    "all_branches": "تمام برانچز",
+    "all_areas":    "تمام علاقے",
+    "all_cities":   "تمام شہر"
+  }
+}

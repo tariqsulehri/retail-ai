@@ -1,0 +1,51 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ── Base font ─────────────────────────────────────────────── */
+* {
+  font-family: 'Inter', system-ui, sans-serif;
+}
+
+/* ── Scrollbar ─────────────────────────────────────────────── */
+::-webkit-scrollbar       { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: #f1f5f9; }
+::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+/* ── Number cells — always LTR even in RTL layout ─────────── */
+.num-cell {
+  direction: ltr;
+  text-align: right;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.875rem;
+}
+
+/* ── Diff color utilities ──────────────────────────────────── */
+.diff-positive { @apply text-success font-semibold; }
+.diff-negative { @apply text-danger  font-semibold; }
+.diff-zero     { @apply text-gray-400; }
+
+/* ── Heatmap cells ─────────────────────────────────────────── */
+.heat-high-pos  { background-color: #16a34a22; color: #15803d; }
+.heat-mid-pos   { background-color: #16a34a11; color: #16a34a; }
+.heat-zero      { background-color: transparent; color: #94a3b8; }
+.heat-mid-neg   { background-color: #dc262611; color: #dc2626; }
+.heat-high-neg  { background-color: #dc262622; color: #b91c1c; }
+
+/* ── Chat bubble ───────────────────────────────────────────── */
+.chat-bubble-user { @apply bg-brand-600 text-white rounded-2xl rounded-tr-sm px-4 py-2.5 max-w-xs ms-auto; }
+.chat-bubble-ai   { @apply bg-white border border-gray-200 text-gray-800 rounded-2xl rounded-tl-sm px-4 py-2.5 max-w-prose; }
+
+/* ── Typing dots animation ─────────────────────────────────── */
+.typing-dot {
+  @apply inline-block w-2 h-2 rounded-full bg-gray-400 mx-0.5;
+  animation: pulseDot 1.4s infinite;
+}
+.typing-dot:nth-child(2) { animation-delay: 0.2s; }
+.typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+@keyframes pulseDot {
+  0%, 80%, 100% { transform: scale(0); opacity: 0.4; }
+  40%            { transform: scale(1); opacity: 1;   }
+}

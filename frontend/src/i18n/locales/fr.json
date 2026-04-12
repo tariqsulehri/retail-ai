@@ -1,0 +1,108 @@
+{
+  "app_name": "Analyses des Ventes",
+  "nav": {
+    "dashboard":  "Tableau de bord",
+    "branches":   "Succursales",
+    "items":      "Articles",
+    "hierarchy":  "Hiérarchie",
+    "reports":    "Rapports",
+    "chat":       "Chat IA",
+    "upload":     "Importer",
+    "settings":   "Paramètres",
+    "logout":     "Déconnexion"
+  },
+  "period": {
+    "label":   "Période",
+    "daily":   "Quotidien",
+    "weekly":  "Hebdomadaire",
+    "monthly": "Mensuel"
+  },
+  "kpi": {
+    "dispatched":  "Total expédié",
+    "returned":    "Total retourné",
+    "sold":        "Total vendu",
+    "diff":        "Différence nette",
+    "return_rate": "Taux de retour"
+  },
+  "types": {
+    "dispatch":  "Expédition",
+    "return":    "Retour",
+    "tdispatch": "Exp. nette",
+    "sale":      "Vente",
+    "diff":      "Différence"
+  },
+  "items": {
+    "SWEETS":   "Sucreries",
+    "BISCUITS": "Biscuits",
+    "BREAD":    "Pain",
+    "RUSK":     "Biscottes",
+    "PIZZA":    "Pizza",
+    "CROSS":    "Cross",
+    "KITCHEN":  "Cuisine",
+    "DG":       "DG",
+    "FC":       "FC",
+    "DC":       "DC",
+    "NIMKO":    "Nimko",
+    "IC_CREAM": "Crème Glacée",
+    "MILK":     "Lait",
+    "BVIT":     "BVIT",
+    "FEROZEN":  "Surgelés",
+    "GHEE":     "Ghee",
+    "CSD":      "CSD",
+    "WH":       "Entrepôt",
+    "HTOTAL":   "Sous-total",
+    "TOTAL":    "Total"
+  },
+  "table": {
+    "branch":  "Succursale",
+    "area":    "Zone",
+    "city":    "Ville",
+    "total":   "Total",
+    "diff":    "Diff.",
+    "status":  "Statut",
+    "actions": "Actions"
+  },
+  "status": {
+    "surplus":  "Excédent",
+    "loss":     "Perte",
+    "balanced": "Équilibré"
+  },
+  "chat": {
+    "placeholder": "Posez une question sur vos données...",
+    "listening":   "Écoute en cours...",
+    "thinking":    "Analyse en cours...",
+    "send":        "Envoyer",
+    "mic":         "Saisie vocale",
+    "clear":       "Effacer le chat",
+    "source":      "Source"
+  },
+  "upload": {
+    "title":       "Importer un rapport",
+    "drag_drop":   "Glissez-déposez un fichier PDF ou CSV ici",
+    "browse":      "Parcourir",
+    "period_date": "Date de la période",
+    "submit":      "Importer et traiter",
+    "processing":  "Traitement...",
+    "success":     "Importation terminée",
+    "accepted":    "Formats acceptés : PDF, CSV"
+  },
+  "auth": {
+    "login":         "Se connecter",
+    "email":         "Email",
+    "password":      "Mot de passe",
+    "signing_in":    "Connexion...",
+    "invalid_creds": "Email ou mot de passe incorrect"
+  },
+  "common": {
+    "loading":      "Chargement...",
+    "error":        "Une erreur est survenue",
+    "no_data":      "Aucune donnée disponible",
+    "export_csv":   "Exporter CSV",
+    "export_pdf":   "Exporter PDF",
+    "filter":       "Filtrer",
+    "search":       "Rechercher",
+    "all_branches": "Toutes les succursales",
+    "all_areas":    "Toutes les zones",
+    "all_cities":   "Toutes les villes"
+  }
+}
