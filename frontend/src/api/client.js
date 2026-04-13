@@ -60,6 +60,21 @@ export const ingestApi = {
   sources: ()       => api.get('/ingest/sources'),
 }
 
+export const shopSaleApi = {
+  ingest:    (formData, onProgress) => api.post('/shop-sale/ingest', formData, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+    onUploadProgress: onProgress,
+  }),
+  summary:   (params) => api.get('/shop-sale/summary',  { params }),
+  trend:     (params) => api.get('/shop-sale/trend',    { params }),
+  byShop:    (params) => api.get('/shop-sale/by-shop',  { params }),
+  byDept:    (params) => api.get('/shop-sale/by-dept',  { params }),
+  heatmap:   (params) => api.get('/shop-sale/heatmap',  { params }),
+  scatter:   (params) => api.get('/shop-sale/scatter',  { params }),
+  shopDetail:(code)   => api.get(`/shop-sale/shop/${code}`),
+  chat:      (body)   => api.post('/shop-sale/chat', body),
+}
+
 export const ragApi = {
   query:       (question, opts) => api.post('/rag/query',  { question, ...opts }),
   transcribe:  (audioBlob)      => {

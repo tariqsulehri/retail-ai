@@ -27,6 +27,7 @@ const compression = require('compression')
 const ingestRoutes    = require('./api/routes/ingest')
 const analyticsRoutes = require('./api/routes/analytics')
 const ragRoutes       = require('./api/routes/rag')       // Phase 5 — AI chat + RAG query
+const shopSaleRoutes  = require('./api/routes/shopSale')  // Shop Sale CSV analytics
 // Uncomment as each phase is completed:
 // const voiceRoutes  = require('./api/routes/voice')    // Phase 6
 // const authRoutes   = require('./api/routes/auth')     // Phase 8
@@ -170,6 +171,19 @@ app.use('/api/analytics', analyticsRoutes)
  *   GET  /api/rag/status       — check Ollama model availability
  */
 app.use('/api/rag', ragRoutes)
+
+/**
+ * Shop Sale — CSV-driven shop/department analytics
+ * POST /api/shop-sale/ingest     — upload CSV
+ * GET  /api/shop-sale/summary    — KPI totals
+ * GET  /api/shop-sale/trend      — monthly trend by year
+ * GET  /api/shop-sale/by-shop    — shop performance top/bottom
+ * GET  /api/shop-sale/by-dept    — department breakdown
+ * GET  /api/shop-sale/heatmap    — dept × month wastage heatmap
+ * GET  /api/shop-sale/scatter    — dispatch vs wastage scatter
+ * GET  /api/shop-sale/shop/:id   — single shop detail
+ */
+app.use('/api/shop-sale', shopSaleRoutes)
 
 // app.use('/api/voice',  voiceRoutes)  // Phase 6 — Whisper speech-to-text
 // app.use('/api/auth',   authRoutes)   // Phase 8 — JWT auth, user management

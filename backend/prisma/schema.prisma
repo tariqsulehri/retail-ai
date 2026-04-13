@@ -294,3 +294,31 @@ model User {
 
   @@map("users")
 }
+
+// ------------------------------------------------------------
+// SHOP SALES
+// Raw fact table from shop-level CSV data
+// Columns: year, month, shop_id, department, dispatch, cutting, wastage
+// 214 shops × 22 departments × 40 months ≈ 94,850 rows
+// ------------------------------------------------------------
+
+model ShopSale {
+  id         Int     @id @default(autoincrement())
+  year       Int
+  month      Int
+  shopId     String  @map("shop_id") @db.VarChar(30)   // e.g. 30-02-0004-0001-10042
+  shopCode   String  @map("shop_code") @db.VarChar(10)  // short: 10042
+  department String  @db.VarChar(10)                    // e.g. 41-01
+  dispatch   Decimal @default(0) @db.Decimal(15, 3)
+  cutting    Decimal @default(0) @db.Decimal(15, 3)
+  wastage    Decimal @default(0) @db.Decimal(15, 3)
+
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  @@unique([year, month, shopId, department], name: "uq_shop_sale")
+  @@index([year, month])
+  @@index([shopId])
+  @@index([department])
+  @@index([year])
+  @@map("shop_sales")
+}
